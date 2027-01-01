@@ -95,9 +95,9 @@ class AppTranslation extends Translations {
           // Route: /setting/resolve/block_rule
           'blockRuleDescription': '文章从第一层开始逐层判断标题和内容：\n'
               '• 命中白名单：直接通过，不再判断后面的层\n'
-              '• 命中黑名单：进入下一层，没有下一层则过滤掉\n'
-              '• 都没命中：直接通过\n'
-              '没填黑名单的层会跳过，但它的白名单仍然有效。同一层同时命中时白名单优先。\n'
+              '• 命中黑名单：直接过滤，不再判断后面的层\n'
+              '• 都没命中：进入下一层，三层都没命中则通过\n'
+              '同一层同时命中时白名单优先。\n'
               '已保存的文章只在首页隐藏，不会删除。\n'
               '关键词不分大小写和全角半角，英文单词和数字按整词匹配。',
           'keywordHelper': '多个关键词用逗号隔开',
@@ -107,8 +107,7 @@ class AppTranslation extends Translations {
           'whitelist': '白名单',
           'blacklist': '黑名单',
           'whitelistInfo': '命中则直接通过',
-          'blacklistNextInfo': '命中则进入下一层',
-          'blacklistBlockInfo': '命中则过滤掉',
+          'blacklistInfo': '命中则直接过滤',
           'addWhitelistWord': '添加白名单关键词',
           'addBlacklistWord': '添加黑名单关键词',
           'noKeyword': '暂无关键词',

@@ -27,11 +27,9 @@ class BlockRuleMatcher {
 
   /// Walk down the layers and decide whether a post is blocked.
   ///
-  /// In every layer the whitelist is checked first and lets the post through
-  /// immediately. Only a blacklist hit leads to the next layer, and a post that
-  /// hits neither list passes. A layer without a blacklist has nothing to
-  /// decide beyond its whitelist and is skipped. So a post is blocked when it
-  /// hits every blacklist that is filled in.
+  /// The first hit decides: a whitelist lets the post through and a blacklist
+  /// blocks it. In every layer the whitelist is checked first. A post that hits
+  /// neither list goes to the next layer, and passes after the last one.
   bool isBlocked({required String title, required String content}) {
     if (!canBlock) return false;
     final String text = KeywordHelper.searchText(
@@ -41,10 +39,9 @@ class BlockRuleMatcher {
     bool hit(RegExp pattern) => pattern.hasMatch(text);
     for (final _LayerPatterns layer in _layers) {
       if (layer.whitelist.any(hit)) return false;
-      if (layer.blacklist.isEmpty) continue;
-      if (!layer.blacklist.any(hit)) return false;
+      if (layer.blacklist.any(hit)) return true;
     }
-    return true;
+    return false;
   }
 }
 

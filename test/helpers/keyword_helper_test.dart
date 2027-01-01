@@ -85,10 +85,13 @@ void main() {
     ];
     bool blocked(String title, [String content = '']) =>
         BlockRuleMatcher(layers).isBlocked(title: title, content: content);
-    expect(blocked('ai 手机 Sale', '<p>截止 12 月</p>'), isTrue);
-    expect(blocked('平板 sale', '截止 12 月'), isTrue);
-    expect(blocked('ai 手机 Sale 官 方', '截止 12 月'), isFalse);
-    expect(blocked('ai 手机 Sale', '截止 11 月'), isFalse);
-    expect(blocked('ai 手机', '<a href="sale">截止 12 月</a>'), isFalse);
+    expect(blocked('首款 ai 手机'), isTrue);
+    expect(blocked('平板'), isTrue);
+    expect(blocked('Sale'), isTrue);
+    expect(blocked('新闻', '<p>截止 12 月</p>'), isTrue);
+    expect(blocked('苹 果 ai 手机'), isFalse);
+    expect(blocked('官 方 Sale'), isFalse);
+    expect(blocked('评测', '截止 12 月'), isFalse);
+    expect(blocked('新闻', '<a href="sale">截止 11 月</a>'), isFalse);
   });
 }
