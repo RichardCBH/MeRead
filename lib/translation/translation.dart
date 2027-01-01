@@ -97,7 +97,10 @@ class AppTranslation extends Translations {
               '• 命中白名单：直接通过，不再判断后面的层\n'
               '• 命中黑名单：进入下一层，第三层则过滤掉\n'
               '• 都没命中：直接通过\n'
-              '同一层同时命中时白名单优先。修改后对新获取的文章生效。',
+              '同一层同时命中时白名单优先。修改后对新获取的文章生效。\n'
+              '关键词不分大小写和全角半角，英文单词和数字按整词匹配。',
+          'blockRuleIncomplete': '有的层黑名单还是空的，目前不会过滤任何文章。三层黑名单都要填写。',
+          'keywordHelper': '多个关键词用逗号隔开',
           'blockRuleLayer1': '第一层',
           'blockRuleLayer2': '第二层',
           'blockRuleLayer3': '第三层',

@@ -1,3 +1,5 @@
+import 'package:meread/helpers/keyword_helper.dart';
+
 /// One layer of the block rules.
 class BlockRuleLayer {
   final List<String> whitelist;
@@ -24,7 +26,12 @@ class BlockRuleHelper {
     required List<BlockRuleLayer> layers,
   }) {
     if (layers.isEmpty) return false;
-    bool hit(String word) => title.contains(word) || content.contains(word);
+    final String text = KeywordHelper.searchText(
+      title: title,
+      content: content,
+    );
+    bool hit(String entry) => KeywordHelper.split(entry)
+        .any((word) => KeywordHelper.contains(text, word));
     for (final BlockRuleLayer layer in layers) {
       if (layer.whitelist.any(hit)) return false;
       if (!layer.blacklist.any(hit)) return false;
