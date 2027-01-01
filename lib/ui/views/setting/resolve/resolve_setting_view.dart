@@ -29,101 +29,12 @@ class ResolveSettingView extends StatelessWidget {
                   )),
               ListTile(
                 leading: const Icon(Icons.block_rounded),
-                title: Text('blockWords'.tr),
+                title: Text('blockRule'.tr),
                 subtitle: Text(
-                  'blockWordsInfo'.tr,
+                  'blockRuleInfo'.tr,
                   style: TextStyle(color: Get.theme.colorScheme.outline),
                 ),
-                onTap: () {
-                  List<String> words = c.blockWords;
-                  Get.dialog(
-                    StatefulBuilder(
-                      builder: (context, setState) {
-                        return AlertDialog(
-                          scrollable: true,
-                          icon: const Icon(Icons.block_rounded),
-                          title: Text('blockWords'.tr),
-                          content: Column(
-                            children: [
-                              for (int i = 0; i < words.length; i++)
-                                ListTile(
-                                  title: Text(words[i]),
-                                  trailing: IconButton(
-                                    icon: const Icon(
-                                        Icons.do_not_disturb_on_rounded),
-                                    onPressed: () => setState(() {
-                                      words.removeAt(i);
-                                    }),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          actions: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextButton(
-                                  child: Text('add'.tr),
-                                  onPressed: () {
-                                    final controller = TextEditingController();
-                                    Get.dialog(
-                                      AlertDialog(
-                                        icon: const Icon(Icons.add_rounded),
-                                        title: Text('addBlockWord'.tr),
-                                        content: TextField(
-                                          controller: controller,
-                                          autofocus: true,
-                                          decoration: InputDecoration(
-                                            border:
-                                                const UnderlineInputBorder(),
-                                            hintText: 'addBlockWord'.tr,
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            child: Text('cancel'.tr),
-                                            onPressed: () {
-                                              Get.back();
-                                            },
-                                          ),
-                                          TextButton(
-                                            child: Text('confirm'.tr),
-                                            onPressed: () {
-                                              if (controller.text.isNotEmpty) {
-                                                setState(() {
-                                                  words.add(controller.text);
-                                                });
-                                              }
-                                              Get.back();
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                                const Spacer(),
-                                TextButton(
-                                  child: Text('cancel'.tr),
-                                  onPressed: () {
-                                    Get.back();
-                                  },
-                                ),
-                                TextButton(
-                                  child: Text('confirm'.tr),
-                                  onPressed: () {
-                                    c.changeBlockWords(words);
-                                    Get.back();
-                                  },
-                                ),
-                              ],
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  );
-                },
+                onTap: () => Get.toNamed('/setting/resolve/block_rule'),
               ),
               Obx(
                 () => SwitchListTile(

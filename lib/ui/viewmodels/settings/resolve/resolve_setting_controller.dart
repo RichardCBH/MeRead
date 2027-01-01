@@ -4,7 +4,6 @@ import 'package:meread/helpers/prefs_helper.dart';
 
 class ResolveSettingController extends GetxController {
   RxBool refreshOnStartup = PrefsHelper.refreshOnStartup.obs;
-  RxList<String> blockWords = PrefsHelper.blockList.obs;
   RxBool useProxy = PrefsHelper.useProxy.obs;
   RxString proxyAddress = PrefsHelper.proxyAddress.obs;
   RxString proxyPort = PrefsHelper.proxyPort.obs;
@@ -13,12 +12,6 @@ class ResolveSettingController extends GetxController {
     if (value == refreshOnStartup.value) return;
     refreshOnStartup.value = value;
     PrefsHelper.refreshOnStartup = value;
-  }
-
-  void changeBlockWords(List<String> value) {
-    if (value == blockWords) return;
-    blockWords.assignAll(value);
-    PrefsHelper.blockList = value;
   }
 
   void changeUseProxy(bool value) {

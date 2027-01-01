@@ -1,0 +1,59 @@
+name: Build APK
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # Gradle 8.1 does not run on Java 21, the default of the runner images.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.22.2
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile
+
+      - run: flutter analyze
+
+      - run: flutter test
+
+      # The release build needs the private signing key, so this is a debug
+      # build. It installs next to the release app as xin.liuyu.meread.debug.
+      - run: flutter build apk --debug --target-platform android-arm,android-arm64
+
+      - name: Name the APK after the version
+        id: apk
+        run: |
+          version=$(sed -n 's/^version: \([^+ ]*\).*/\1/p' pubspec.yaml)
+          file="MeRead-$version-debug.apk"
+          mv build/app/outputs/flutter-apk/app-debug.apk "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      # Uploaded without a zip so that it can be installed right after download.
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.apk.outputs.file }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30

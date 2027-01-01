@@ -1,6 +1,7 @@
 import 'package:dart_rss/dart_rss.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/dio_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
@@ -142,15 +143,11 @@ class ResolveHelper {
 
   /// Determine whether the Post is blocked by title and content
   static bool _isBlock(String title, String content) {
-    List<String> blockList = PrefsHelper.blockList;
-    bool blockStatue = false;
-    for (String block in blockList) {
-      if (title.contains(block) || content.contains(block)) {
-        blockStatue = true;
-        break;
-      }
-    }
-    return blockStatue;
+    return BlockRuleHelper.isBlocked(
+      title: title,
+      content: content,
+      layers: PrefsHelper.blockRules,
+    );
   }
 
   /// Post pubDate format conversion
