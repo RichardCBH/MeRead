@@ -6,7 +6,7 @@ import 'package:meread/models/feed.dart';
 
 class EditFeedCntroller extends GetxController {
   RxBool fullText = false.obs;
-  RxInt openType = 0.obs;
+  RxInt openType = Feed.openInBrowser.obs;
   final titleController = TextEditingController();
   final categoryController = TextEditingController();
   Feed? feed;
@@ -48,11 +48,11 @@ class EditFeedCntroller extends GetxController {
     Get.back();
   }
 
-  void deleteFeed() {
+  Future<void> deleteFeed() async {
     if (feed == null || feed?.id == null) {
       Get.back();
     } else {
-      IsarHelper.deleteFeed(feed!);
+      await IsarHelper.deleteFeed(feed!);
       Get.back();
     }
   }

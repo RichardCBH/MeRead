@@ -81,17 +81,19 @@ class EditFeedView extends StatelessWidget {
                 ),
               ),
               for (int i = 0; i < 3; i++)
-                RadioListTile(
-                  value: i,
-                  groupValue: c.feed?.openType ?? 0,
-                  title: Text([
-                    'openInApp'.tr,
-                    'openInAppTab'.tr,
-                    'openInBrowser'.tr
-                  ][i]),
-                  onChanged: (value) {
-                    if (value != null) c.updateOpenType(value);
-                  },
+                Obx(
+                  () => RadioListTile(
+                    value: i,
+                    groupValue: c.openType.value,
+                    title: Text([
+                      'openInApp'.tr,
+                      'openInAppTab'.tr,
+                      'openInBrowser'.tr
+                    ][i]),
+                    onChanged: (value) {
+                      if (value != null) c.updateOpenType(value);
+                    },
+                  ),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),

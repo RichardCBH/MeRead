@@ -36,6 +36,15 @@ class ResolveSettingView extends StatelessWidget {
                 ),
                 onTap: () => Get.toNamed('/setting/resolve/block_rule'),
               ),
+              ListTile(
+                leading: const Icon(Icons.rss_feed_rounded),
+                title: Text('feedManage'.tr),
+                subtitle: Text(
+                  'feedManageInfo'.tr,
+                  style: TextStyle(color: Get.theme.colorScheme.outline),
+                ),
+                onTap: () => Get.toNamed('/setting/resolve/feed_manage'),
+              ),
               Obx(
                 () => SwitchListTile(
                   value: c.useProxy.value,

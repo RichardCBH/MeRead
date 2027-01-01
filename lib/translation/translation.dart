@@ -17,6 +17,7 @@ class AppTranslation extends Translations {
           'refreshFailed': '@count 个订阅源更新失败',
           'refreshSuccess': '更新成功',
           'allFeeds': '全部订阅',
+          'openLinkFailed': '无法打开链接',
 
           // Route: /add_feed
           'addFeed': '添加订阅',
@@ -78,7 +79,7 @@ class AppTranslation extends Translations {
 
           // Route: /setting/resolve
           'resolveSetting': '解析设置',
-          'resolveSettingInfo': '启动时刷新，屏蔽规则，使用代理',
+          'resolveSettingInfo': '启动时刷新，屏蔽规则，订阅管理，使用代理',
           'refreshOnStartup': '启动时刷新',
           'refreshOnStartupInfo': '启动应用时自动拉取订阅源更新',
           'blockRule': '屏蔽规则',
@@ -108,6 +109,13 @@ class AppTranslation extends Translations {
           'addWhitelistWord': '添加白名单关键词',
           'addBlacklistWord': '添加黑名单关键词',
           'noKeyword': '暂无关键词',
+
+          // Route: /setting/resolve/feed_manage
+          'feedManage': '订阅管理',
+          'feedManageInfo': '添加或删除订阅地址',
+          'noFeed': '暂无订阅，点击右下角添加',
+          'feedAdded': '订阅已添加',
+          'deleteFeedConfirm': '删除「@title」？该订阅的所有文章也会一起删除。',
 
           // Route: /setting/data_manage
           'dataManage': '数据管理',
