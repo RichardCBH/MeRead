@@ -28,18 +28,6 @@ class BlockRuleView extends StatelessWidget {
                   ),
                 ),
               ),
-              Obx(() => c.isIncomplete
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Text(
-                        'blockRuleIncomplete'.tr,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                          height: 1.5,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink()),
               for (int i = 0; i < BlockRuleHelper.layerCount; i++)
                 _buildLayer(context, c, i),
               SizedBox(height: 16 + MediaQuery.of(context).padding.bottom),

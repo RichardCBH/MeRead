@@ -53,21 +53,21 @@ class KeywordHelper {
         .join(_border);
   }
 
-  /// Whether [text], made by [searchText], contains the keyword.
+  /// The pattern that finds the keyword in a text made by [searchText], or null
+  /// if the keyword has no visible character.
   ///
   /// Words and numbers only match as a whole, so "AI" is not found in "said"
   /// and "1月" is not found in "11月".
-  static bool contains(String text, String keyword) {
+  static RegExp? pattern(String keyword) {
     final String word = normalize(keyword);
-    if (word.isEmpty) return false;
+    if (word.isEmpty) return null;
     String start = '';
     String end = '';
     for (final String kind in [r'\p{Script=Latin}', r'\d']) {
       if (RegExp('^$kind', unicode: true).hasMatch(word)) start = '(?<!$kind)';
       if (RegExp('$kind\$', unicode: true).hasMatch(word)) end = '(?!$kind)';
     }
-    return RegExp('$start${RegExp.escape(word)}$end', unicode: true)
-        .hasMatch(text);
+    return RegExp('$start${RegExp.escape(word)}$end', unicode: true);
   }
 
   static String _plainText(String html) {

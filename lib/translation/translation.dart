@@ -95,11 +95,11 @@ class AppTranslation extends Translations {
           // Route: /setting/resolve/block_rule
           'blockRuleDescription': '文章从第一层开始逐层判断标题和内容：\n'
               '• 命中白名单：直接通过，不再判断后面的层\n'
-              '• 命中黑名单：进入下一层，第三层则过滤掉\n'
+              '• 命中黑名单：进入下一层，没有下一层则过滤掉\n'
               '• 都没命中：直接通过\n'
-              '同一层同时命中时白名单优先。修改后对新获取的文章生效。\n'
+              '没填黑名单的层会跳过，但它的白名单仍然有效。同一层同时命中时白名单优先。\n'
+              '已保存的文章只在首页隐藏，不会删除。\n'
               '关键词不分大小写和全角半角，英文单词和数字按整词匹配。',
-          'blockRuleIncomplete': '有的层黑名单还是空的，目前不会过滤任何文章。三层黑名单都要填写。',
           'keywordHelper': '多个关键词用逗号隔开',
           'blockRuleLayer1': '第一层',
           'blockRuleLayer2': '第二层',

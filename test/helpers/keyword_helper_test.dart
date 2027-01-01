@@ -3,10 +3,10 @@ import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/keyword_helper.dart';
 
 bool _find(String keyword, {String title = '', String content = ''}) =>
-    KeywordHelper.contains(
+    KeywordHelper.pattern(keyword)?.hasMatch(
       KeywordHelper.searchText(title: title, content: content),
-      keyword,
-    );
+    ) ??
+    false;
 
 void main() {
   group('finds', () {
@@ -81,11 +81,7 @@ void main() {
       BlockRuleLayer(whitelist: ['评测'], blacklist: ['12月']),
     ];
     bool blocked(String title, [String content = '']) =>
-        BlockRuleHelper.isBlocked(
-          title: title,
-          content: content,
-          layers: layers,
-        );
+        BlockRuleMatcher(layers).isBlocked(title: title, content: content);
     expect(blocked('ai 手机 Sale', '<p>截止 12 月</p>'), isTrue);
     expect(blocked('平板 sale', '截止 12 月'), isTrue);
     expect(blocked('ai 手机 Sale 官 方', '截止 12 月'), isFalse);

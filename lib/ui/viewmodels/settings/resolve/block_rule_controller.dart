@@ -6,11 +6,6 @@ import 'package:meread/helpers/prefs_helper.dart';
 class BlockRuleController extends GetxController {
   final RxList<BlockRuleLayer> layers = PrefsHelper.blockRules.obs;
 
-  /// Posts are only blocked when every layer has a blacklist to hit.
-  bool get isIncomplete =>
-      layers.any((layer) => layer.blacklist.isNotEmpty) &&
-      layers.any((layer) => layer.blacklist.isEmpty);
-
   /// Add one keyword, or several that are separated by commas.
   void addWord(int layer, String value, {required bool isWhitelist}) {
     final List<String> words = [..._words(layer, isWhitelist)];

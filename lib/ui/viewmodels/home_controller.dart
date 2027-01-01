@@ -3,6 +3,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
+import 'package:meread/helpers/post_filter.dart';
+import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/helpers/resolve_helper.dart';
 import 'package:meread/models/category.dart';
 import 'package:meread/models/feed.dart';
@@ -19,6 +21,8 @@ class HomeController extends GetxController {
   RxString appBarTitle = 'MeRead'.tr.obs;
 
   final searchController = SearchController();
+  final _postFilter = PostFilter();
+  int _lastLoad = 0;
 
   @override
   void onInit() {
@@ -44,8 +48,21 @@ class HomeController extends GetxController {
     unreadCount.value = result;
   }
 
-  Future<void> getPosts() async {
-    postList.value = await IsarHelper.getPostsByFeeds(feeds);
+  Future<void> getPosts() => _loadPosts();
+
+  /// Show the posts of the current feeds that pass the block rules and [test].
+  Future<void> _loadPosts({
+    bool Function(Post post)? test,
+    bool hideBlocked = true,
+  }) async {
+    final int load = ++_lastLoad;
+    List<Post> posts = await IsarHelper.getPostsByFeeds(feeds);
+    if (test != null) posts = posts.where(test).toList();
+    if (hideBlocked) {
+      posts = await _postFilter.visiblePosts(posts, PrefsHelper.blockRules);
+    }
+    // A later call may have finished first.
+    if (load == _lastLoad) postList.value = posts;
   }
 
   Future<void> refreshPosts() async {
@@ -101,9 +118,7 @@ class HomeController extends GetxController {
     } else {
       onlyUnread.value = true;
       onlyFavorite.value = false;
-      postList.value = (await IsarHelper.getPostsByFeeds(feeds))
-          .where((p) => p.read == false)
-          .toList();
+      await _loadPosts(test: (p) => !p.read);
     }
   }
 
@@ -115,9 +130,8 @@ class HomeController extends GetxController {
     } else {
       onlyFavorite.value = true;
       onlyUnread.value = false;
-      postList.value = (await IsarHelper.getPostsByFeeds(feeds))
-          .where((p) => p.favorite)
-          .toList();
+      // The user picked these posts, so the block rules do not hide them.
+      await _loadPosts(test: (p) => p.favorite, hideBlocked: false);
     }
   }
 
