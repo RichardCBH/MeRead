@@ -1,7 +1,7 @@
 import 'package:dart_rss/dart_rss.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:meread/helpers/block_rule_helper.dart';
+import 'package:meread/helpers/date_helper.dart';
 import 'package:meread/helpers/dio_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
@@ -74,9 +74,14 @@ class ResolveHelper {
     try {
       final response = await DioHelper.get(feed.url);
       final postXmlString = response.data;
-      final DateTime? feedLastUpdated = await IsarHelper.getLatesPubDate(feed);
       try {
         RssFeed rssFeed = RssFeed.parse(postXmlString);
+        await _correctSavedPosts(feed, {
+          for (final RssItem item in rssFeed.items)
+            if (item.link != null) item.link!: item.pubDate,
+        });
+        final DateTime? feedLastUpdated =
+            await IsarHelper.getLatesPubDate(feed);
         for (RssItem item in rssFeed.items) {
           if (!(_parsePubDate(item.pubDate)
               .isAfter(feedLastUpdated ?? DateTime(0)))) {
@@ -87,6 +92,8 @@ class ResolveHelper {
         return true;
       } catch (e) {
         AtomFeed atomFeed = AtomFeed.parse(postXmlString);
+        final DateTime? feedLastUpdated =
+            await IsarHelper.getLatesPubDate(feed);
         for (AtomItem item in atomFeed.items) {
           if (!(_parsePubDate(item.updated)
               .isAfter(feedLastUpdated ?? DateTime(0)))) {
@@ -151,23 +158,17 @@ class ResolveHelper {
   }
 
   /// Post pubDate format conversion
-  static DateTime _parsePubDate(String? str) {
-    if (str == null) {
-      return DateTime.now();
-    }
-    const dateFormatPatterns = [
-      'EEE, d MMM yyyy HH:mm:ss Z',
-    ];
-    try {
-      return DateTime.parse(str);
-    } catch (_) {
-      for (final pattern in dateFormatPatterns) {
-        try {
-          final format = DateFormat(pattern);
-          return format.parse(str);
-        } catch (_) {}
-      }
-    }
-    return DateTime.now();
+  static DateTime _parsePubDate(String? str) =>
+      DateHelper.parse(str) ?? DateTime.now();
+
+  /// Correct the times saved by versions that ignored the time zone. Has to run
+  /// before the latest pubDate is read, or recent posts are saved twice.
+  static Future<void> _correctSavedPosts(
+    Feed feed,
+    Map<String, String?> dates,
+  ) async {
+    final List<Post> posts = await IsarHelper.getPostsByFeeds([feed]);
+    final List<Post> corrected = DateHelper.correctSavedPosts(posts, dates);
+    if (corrected.isNotEmpty) IsarHelper.savePosts(corrected);
   }
 }
