@@ -78,17 +78,14 @@ class PrefsHelper {
   static String _whitelistKey(int layer) => 'blockRuleWhitelist${layer + 1}';
   static String _blacklistKey(int layer) => 'blockRuleBlacklist${layer + 1}';
 
-  /// Before 0.7.1 there was a single block list. A post is now blocked only
-  /// when every layer's blacklist hits, so the old words go into all layers to
-  /// keep blocking the same posts.
+  /// Before 0.7.1 there was a single block list. One blacklist hit is enough to
+  /// block a post, so the first layer keeps blocking the same posts.
   static Future<void> _migrateBlockList() async {
     final List<String>? blockList = _prefs.getStringList('blockList');
     if (blockList == null) return;
     final List<String> words =
         blockList.where((w) => w.trim().isNotEmpty).toSet().toList();
-    for (int i = 0; i < BlockRuleHelper.layerCount; i++) {
-      await setBlockBlacklist(i, words);
-    }
+    await setBlockBlacklist(0, words);
     await _prefs.remove('blockList');
   }
 

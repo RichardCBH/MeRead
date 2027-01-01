@@ -18,16 +18,18 @@ void main() {
       '无关文章': false,
       // Layer 1
       '白1': false,
+      '黑1': true,
       '白1 黑1 黑2 黑3': false,
-      '黑1': false,
-      '黑2 黑3': false,
+      '黑1 白2 白3': true,
       // Layer 2
-      '黑1 白2 黑2 黑3': false,
-      '黑1 黑2': false,
-      '黑1 黑3': false,
+      '白2': false,
+      '黑2': true,
+      '白2 黑2 黑3': false,
+      '黑2 白3': true,
       // Layer 3
-      '黑1 黑2 白3 黑3': false,
-      '黑1 黑2 黑3': true,
+      '白3': false,
+      '黑3': true,
+      '白3 黑3': false,
     };
     cases.forEach((title, expected) {
       test('"$title" -> ${expected ? 'blocked' : 'passed'}', () {
@@ -36,8 +38,8 @@ void main() {
     });
 
     test('matches title and content together', () {
-      expect(blocked('黑1', content: '<p>黑2 黑3</p>'), isTrue);
-      expect(blocked('黑1 黑2 黑3', content: '<p>白1</p>'), isFalse);
+      expect(blocked('文章', content: '<p>黑2</p>'), isTrue);
+      expect(blocked('黑1', content: '<p>白1</p>'), isFalse);
     });
 
     test('passes everything without keywords', () {
@@ -48,7 +50,7 @@ void main() {
       );
     });
 
-    test('skips layers without a blacklist', () {
+    test('goes on to the next layer without a blacklist', () {
       bool blockedBy(List<BlockRuleLayer> layers, String title) =>
           BlockRuleMatcher(layers).isBlocked(title: title, content: '');
       const empty = BlockRuleLayer();
@@ -57,8 +59,9 @@ void main() {
 
       expect(blockedBy([black1, empty, empty], '黑1'), isTrue);
       expect(blockedBy([empty, empty, black3], '黑3'), isTrue);
-      expect(blockedBy([black1, empty, black3], '黑1 黑3'), isTrue);
-      expect(blockedBy([black1, empty, black3], '黑1'), isFalse);
+      expect(blockedBy([black1, empty, black3], '黑1'), isTrue);
+      expect(blockedBy([black1, empty, black3], '黑3'), isTrue);
+      expect(blockedBy([black1, empty, black3], '文章'), isFalse);
 
       const white = BlockRuleLayer(whitelist: ['白']);
       expect(blockedBy([white, black1, empty], '黑1'), isTrue);
@@ -68,19 +71,21 @@ void main() {
   });
 
   group('PrefsHelper block rules', () {
-    test('moves the old block list into every blacklist once', () async {
+    test('moves the old block list into the first blacklist once', () async {
       SharedPreferences.setMockInitialValues({
         'blockList': ['广告', '', '广告', '推广'],
       });
       await PrefsHelper.init();
 
-      for (final layer in PrefsHelper.blockRules) {
-        expect(layer.whitelist, isEmpty);
-        expect(layer.blacklist, ['广告', '推广']);
-      }
+      final rules = PrefsHelper.blockRules;
+      expect(rules.expand((l) => l.whitelist), isEmpty);
+      expect(rules.map((l) => l.blacklist), [
+        ['广告', '推广'],
+        [],
+        [],
+      ]);
       expect(
-        BlockRuleMatcher(PrefsHelper.blockRules)
-            .isBlocked(title: '一条广告', content: ''),
+        BlockRuleMatcher(rules).isBlocked(title: '一条广告', content: ''),
         isTrue,
       );
 
