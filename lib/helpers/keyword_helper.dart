@@ -1,8 +1,8 @@
 import 'package:html/parser.dart';
 
-/// Finds keywords in the title and the HTML content of a post.
+/// Finds keywords in the title of a post.
 class KeywordHelper {
-  /// Stands for the border of a block, which no keyword can cross.
+  /// Separates two texts, so that no keyword matches across them.
   static const String _border = '\u0001';
 
   static final RegExp _separators = RegExp(r'[,，、;；\n]');
@@ -16,24 +16,7 @@ class KeywordHelper {
     unicode: true,
   );
 
-  static const Set<String> _inlineTags = {
-    'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'del', 'dfn', 'em', //
-    'font', 'i', 'ins', 'kbd', 'mark', 'q', 's', 'samp', 'small', 'span',
-    'strike', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr',
-  };
-
-  /// Comments, elements whose content is not shown, and tags. Building the DOM
-  /// of every saved post instead takes seconds.
-  static final RegExp _markup = RegExp(
-    r'<!--[\s\S]*?(?:-->|$)'
-    r'|<(script|style|template)\b[\s\S]*?(?:</\1\s*>|$)'
-    r'|</?([a-z][^\s/>]*)'
-    r"""(?:"[^"]*"|'[^']*'|[^"'<>])*>"""
-    r'|<[!?][^>]*>',
-    caseSensitive: false,
-  );
-  static final RegExp _entity = RegExp(r'&#?\w+;');
-  static final Map<String, String> _entities = {};
+  static final RegExp _html = RegExp('[<&]');
 
   /// Split an input such as "广告，促销" into its keywords.
   static List<String> split(String input) => input
@@ -56,13 +39,12 @@ class KeywordHelper {
       .trim()
       .toLowerCase();
 
-  /// The normalized text of a post that [contains] searches.
-  static String searchText({required String title, required String content}) {
-    // The title is usually plain text, but some feeds put HTML into it.
-    return [title, _plainText(title), _plainText(content)]
-        .map(normalize)
-        .join(_border);
-  }
+  /// The normalized text of a title that [pattern] searches.
+  static String searchText(String title) => [
+        title,
+        // Titles are usually plain text, but some feeds put HTML into them.
+        if (title.contains(_html)) parseFragment(title).text ?? '',
+      ].map(normalize).join(_border);
 
   /// The pattern that finds the keyword in a text made by [searchText], or null
   /// if the keyword has no visible character.
@@ -80,13 +62,4 @@ class KeywordHelper {
     }
     return RegExp('$start${RegExp.escape(word)}$end', unicode: true);
   }
-
-  static String _plainText(String html) => html.replaceAllMapped(_markup, (m) {
-        final String? tag = m[2]?.toLowerCase();
-        final bool isInline = tag == null || _inlineTags.contains(tag);
-        return isInline ? '' : _border;
-      }).replaceAllMapped(
-        _entity,
-        (m) => _entities[m[0]!] ??= parseFragment(m[0]!).text ?? '',
-      );
 }

@@ -111,7 +111,7 @@ class ResolveHelper {
   /// Use RSS to parse RssItem and save to database
   static void _parseRSSPostItem(RssItem item, Feed feed) {
     String title = item.title!.trim();
-    bool blockStatue = _isBlock(title, item.description ?? '');
+    bool blockStatue = _isBlock(title);
     if (blockStatue) {
       return;
     }
@@ -131,7 +131,7 @@ class ResolveHelper {
   /// Use Atom to parse RssItem and save to database
   static void _parseAtomPostItem(AtomItem item, Feed feed) {
     String title = item.title!.trim();
-    bool blockStatue = _isBlock(title, item.content ?? '');
+    bool blockStatue = _isBlock(title);
     if (blockStatue) {
       return;
     }
@@ -148,12 +148,9 @@ class ResolveHelper {
     IsarHelper.savePost(post);
   }
 
-  /// Determine whether the Post is blocked by title and content
-  static bool _isBlock(String title, String content) {
-    return BlockRuleMatcher(PrefsHelper.blockRules).isBlocked(
-      title: title,
-      content: content,
-    );
+  /// Determine whether the Post is blocked by its title
+  static bool _isBlock(String title) {
+    return BlockRuleMatcher(PrefsHelper.blockRules).isBlocked(title);
   }
 
   /// Post pubDate format conversion
