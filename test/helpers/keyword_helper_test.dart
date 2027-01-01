@@ -17,6 +17,7 @@ void main() {
       ['苹果', '苹 果发布会'],
       ['中国', '&#20013;&#22269;'],
       ['苹果', '<p>苹<b>果</b>发布会</p>'],
+      ['苹果', '价格 < 100 的苹果'],
       ['广告', '广\u200B告'],
       // English
       ['ai', 'AI 来了'],
@@ -55,6 +56,8 @@ void main() {
       ['span', '<span class="span">文字</span>'],
       ['苹果', '<p>青苹</p><p>果汁</p>'],
       ['alert', '<script>alert(1)</script>正文'],
+      ['备注', '<!-- 备注 -->正文'],
+      ['隐藏', '<a title="1 > 0 隐藏">正文</a>'],
     ];
     for (final pair in cases) {
       final keyword = pair[0];

@@ -1,4 +1,3 @@
-import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 
 /// Finds keywords in the title and the HTML content of a post.
@@ -22,7 +21,19 @@ class KeywordHelper {
     'font', 'i', 'ins', 'kbd', 'mark', 'q', 's', 'samp', 'small', 'span',
     'strike', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr',
   };
-  static const Set<String> _hiddenTags = {'script', 'style', 'template'};
+
+  /// Comments, elements whose content is not shown, and tags. Building the DOM
+  /// of every saved post instead takes seconds.
+  static final RegExp _markup = RegExp(
+    r'<!--[\s\S]*?(?:-->|$)'
+    r'|<(script|style|template)\b[\s\S]*?(?:</\1\s*>|$)'
+    r'|</?([a-z][^\s/>]*)'
+    r"""(?:"[^"]*"|'[^']*'|[^"'<>])*>"""
+    r'|<[!?][^>]*>',
+    caseSensitive: false,
+  );
+  static final RegExp _entity = RegExp(r'&#?\w+;');
+  static final Map<String, String> _entities = {};
 
   /// Split an input such as "广告，促销" into its keywords.
   static List<String> split(String input) => input
@@ -70,21 +81,12 @@ class KeywordHelper {
     return RegExp('$start${RegExp.escape(word)}$end', unicode: true);
   }
 
-  static String _plainText(String html) {
-    final StringBuffer buffer = StringBuffer();
-    void visit(Node node) {
-      if (node is Text) {
-        buffer.write(node.data);
-      } else if (node is Element) {
-        if (_hiddenTags.contains(node.localName)) return;
-        final bool isInline = _inlineTags.contains(node.localName);
-        if (!isInline) buffer.write(_border);
-        node.nodes.forEach(visit);
-        if (!isInline) buffer.write(_border);
-      }
-    }
-
-    parseFragment(html).nodes.forEach(visit);
-    return buffer.toString();
-  }
+  static String _plainText(String html) => html.replaceAllMapped(_markup, (m) {
+        final String? tag = m[2]?.toLowerCase();
+        final bool isInline = tag == null || _inlineTags.contains(tag);
+        return isInline ? '' : _border;
+      }).replaceAllMapped(
+        _entity,
+        (m) => _entities[m[0]!] ??= parseFragment(m[0]!).text ?? '',
+      );
 }
