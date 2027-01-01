@@ -10,8 +10,7 @@ void main() {
     BlockRuleLayer(whitelist: ['白3'], blacklist: ['黑3']),
   ];
 
-  bool blocked(String title, {String content = ''}) =>
-      BlockRuleMatcher(layers).isBlocked(title: title, content: content);
+  bool blocked(String title) => BlockRuleMatcher(layers).isBlocked(title);
 
   group('BlockRuleMatcher.isBlocked', () {
     final cases = <String, bool>{
@@ -37,22 +36,17 @@ void main() {
       });
     });
 
-    test('matches title and content together', () {
-      expect(blocked('文章', content: '<p>黑2</p>'), isTrue);
-      expect(blocked('黑1', content: '<p>白1</p>'), isFalse);
-    });
-
     test('passes everything without keywords', () {
       expect(
         BlockRuleMatcher(List.filled(3, const BlockRuleLayer()))
-            .isBlocked(title: '黑1', content: ''),
+            .isBlocked('黑1'),
         isFalse,
       );
     });
 
     test('goes on to the next layer without a blacklist', () {
       bool blockedBy(List<BlockRuleLayer> layers, String title) =>
-          BlockRuleMatcher(layers).isBlocked(title: title, content: '');
+          BlockRuleMatcher(layers).isBlocked(title);
       const empty = BlockRuleLayer();
       const black1 = BlockRuleLayer(blacklist: ['黑1']);
       const black3 = BlockRuleLayer(blacklist: ['黑3']);
@@ -85,7 +79,7 @@ void main() {
         [],
       ]);
       expect(
-        BlockRuleMatcher(rules).isBlocked(title: '一条广告', content: ''),
+        BlockRuleMatcher(rules).isBlocked('一条广告'),
         isTrue,
       );
 

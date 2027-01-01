@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
+import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
-import 'package:meread/helpers/post_filter.dart';
 import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/helpers/resolve_helper.dart';
 import 'package:meread/models/category.dart';
@@ -21,7 +21,6 @@ class HomeController extends GetxController {
   RxString appBarTitle = 'MeRead'.tr.obs;
 
   final searchController = SearchController();
-  final _postFilter = PostFilter();
   int _lastLoad = 0;
 
   @override
@@ -59,7 +58,8 @@ class HomeController extends GetxController {
     List<Post> posts = await IsarHelper.getPostsByFeeds(feeds);
     if (test != null) posts = posts.where(test).toList();
     if (hideBlocked) {
-      posts = await _postFilter.visiblePosts(posts, PrefsHelper.blockRules);
+      final matcher = BlockRuleMatcher(PrefsHelper.blockRules);
+      posts = posts.where((p) => !matcher.isBlocked(p.title)).toList();
     }
     // A later call may have finished first.
     if (load == _lastLoad) postList.value = posts;

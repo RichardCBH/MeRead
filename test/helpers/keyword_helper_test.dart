@@ -2,10 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/keyword_helper.dart';
 
-bool _find(String keyword, {String title = '', String content = ''}) =>
-    KeywordHelper.pattern(keyword)?.hasMatch(
-      KeywordHelper.searchText(title: title, content: content),
-    ) ??
+bool _find(String keyword, String title) =>
+    KeywordHelper.pattern(keyword)?.hasMatch(KeywordHelper.searchText(title)) ??
     false;
 
 void main() {
@@ -16,7 +14,7 @@ void main() {
       ['半导体出口', '韩国 12 月半导体出口首破 700 亿美元'],
       ['苹果', '苹 果发布会'],
       ['中国', '&#20013;&#22269;'],
-      ['苹果', '<p>苹<b>果</b>发布会</p>'],
+      ['苹果', '苹<b>果</b>发布会'],
       ['苹果', '价格 < 100 的苹果'],
       ['广告', '广\u200B告'],
       // English
@@ -39,8 +37,7 @@ void main() {
       final keyword = pair[0];
       final text = pair[1];
       test('"$keyword" in "$text"', () {
-        expect(_find(keyword, title: text), isTrue, reason: 'title');
-        expect(_find(keyword, content: text), isTrue, reason: 'content');
+        expect(_find(keyword, text), isTrue);
       });
     }
   });
@@ -51,25 +48,18 @@ void main() {
       ['1月', '11月'],
       ['苹果', '香蕉'],
       ['', '任何文章'],
-      // Neither tags and links nor text across two paragraphs
-      ['sspai', '<a href="https://sspai.com/post/1">全文</a>'],
-      ['span', '<span class="span">文字</span>'],
-      ['苹果', '<p>青苹</p><p>果汁</p>'],
-      ['alert', '<script>alert(1)</script>正文'],
-      ['备注', '<!-- 备注 -->正文'],
-      ['隐藏', '<a title="1 > 0 隐藏">正文</a>'],
     ];
     for (final pair in cases) {
       final keyword = pair[0];
       final text = pair[1];
       test('"$keyword" in "$text"', () {
-        expect(_find(keyword, content: text), isFalse);
+        expect(_find(keyword, text), isFalse);
       });
     }
   });
 
   test('keeps the rest of a title that looks like HTML', () {
-    expect(_find('标签', title: 'Vue 的 <script> 标签'), isTrue);
+    expect(_find('标签', 'Vue 的 <script> 标签'), isTrue);
   });
 
   test('splits several keywords', () {
@@ -83,15 +73,14 @@ void main() {
       BlockRuleLayer(whitelist: ['官方'], blacklist: ['SALE']),
       BlockRuleLayer(whitelist: ['评测'], blacklist: ['12月']),
     ];
-    bool blocked(String title, [String content = '']) =>
-        BlockRuleMatcher(layers).isBlocked(title: title, content: content);
+    bool blocked(String title) => BlockRuleMatcher(layers).isBlocked(title);
     expect(blocked('首款 ai 手机'), isTrue);
     expect(blocked('平板'), isTrue);
     expect(blocked('Sale'), isTrue);
-    expect(blocked('新闻', '<p>截止 12 月</p>'), isTrue);
+    expect(blocked('截止 12 月'), isTrue);
     expect(blocked('苹 果 ai 手机'), isFalse);
     expect(blocked('官 方 Sale'), isFalse);
-    expect(blocked('评测', '截止 12 月'), isFalse);
-    expect(blocked('新闻', '<a href="sale">截止 11 月</a>'), isFalse);
+    expect(blocked('评测：截止 12 月'), isFalse);
+    expect(blocked('截止 11 月'), isFalse);
   });
 }

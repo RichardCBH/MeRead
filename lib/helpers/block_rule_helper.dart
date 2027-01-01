@@ -25,17 +25,14 @@ class BlockRuleMatcher {
   /// Whether any post can be blocked at all.
   bool get canBlock => _layers.any((layer) => layer.blacklist.isNotEmpty);
 
-  /// Walk down the layers and decide whether a post is blocked.
+  /// Walk down the layers and decide whether the post with [title] is blocked.
   ///
   /// The first hit decides: a whitelist lets the post through and a blacklist
   /// blocks it. In every layer the whitelist is checked first. A post that hits
   /// neither list goes to the next layer, and passes after the last one.
-  bool isBlocked({required String title, required String content}) {
+  bool isBlocked(String title) {
     if (!canBlock) return false;
-    final String text = KeywordHelper.searchText(
-      title: title,
-      content: content,
-    );
+    final String text = KeywordHelper.searchText(title);
     bool hit(RegExp pattern) => pattern.hasMatch(text);
     for (final _LayerPatterns layer in _layers) {
       if (layer.whitelist.any(hit)) return false;

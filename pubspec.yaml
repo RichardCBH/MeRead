@@ -2,7 +2,7 @@ name: meread
 description: MeRead
 publish_to: "none"
 
-version: 0.7.5+29
+version: 0.7.6+30
 
 environment:
   sdk: ">=2.18.2 <3.0.0"

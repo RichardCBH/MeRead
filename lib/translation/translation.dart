@@ -93,7 +93,7 @@ class AppTranslation extends Translations {
           'notSet': '未设置',
 
           // Route: /setting/resolve/block_rule
-          'blockRuleDescription': '文章从第一层开始逐层判断标题和内容：\n'
+          'blockRuleDescription': '只判断文章标题，不看正文。从第一层开始逐层判断：\n'
               '• 命中白名单：直接通过，不再判断后面的层\n'
               '• 命中黑名单：直接过滤，不再判断后面的层\n'
               '• 都没命中：进入下一层，三层都没命中则通过\n'
