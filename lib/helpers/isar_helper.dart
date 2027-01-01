@@ -99,6 +99,13 @@ class IsarHelper {
     });
   }
 
+  /// Save Posts to the Isar database
+  static void savePosts(List<Post> posts) {
+    _isar.writeTxnSync(() {
+      _isar.posts.putAllSync(posts);
+    });
+  }
+
   /// Get the associated Post from the Isar database through List<Feed>
   static Future<List<Post>> getPostsByFeeds(List<Feed> feeds) async {
     final List<Post> result = [];
