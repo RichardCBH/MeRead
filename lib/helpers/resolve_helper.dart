@@ -34,7 +34,7 @@ class ResolveHelper {
           url: url,
           description: rssFeed.description ?? '',
           fullText: false,
-          openType: 0,
+          openType: Feed.openInBrowser,
         );
         feed.category.value = category;
         return feed;
@@ -46,7 +46,7 @@ class ResolveHelper {
           url: url,
           description: atomFeed.subtitle ?? '',
           fullText: false,
-          openType: 0,
+          openType: Feed.openInBrowser,
         );
         feed.category.value = category;
         return feed;

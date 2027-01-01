@@ -92,6 +92,12 @@ class PrefsHelper {
     await _prefs.remove('blockList');
   }
 
+  /// Whether the feeds saved before 0.7.2 already open in the system browser
+  static bool get openTypeMigrated =>
+      _prefs.getBool('openTypeMigrated') ?? false;
+  static set openTypeMigrated(bool value) =>
+      _prefs.setBool('openTypeMigrated', value);
+
   /// Use proxy
   static bool get useProxy => _prefs.getBool('useProxy') ?? false;
   static set useProxy(bool value) => _prefs.setBool('useProxy', value);

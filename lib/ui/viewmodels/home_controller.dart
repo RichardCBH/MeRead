@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:meread/helpers/isar_helper.dart';
+import 'package:meread/helpers/log_helper.dart';
 import 'package:meread/helpers/resolve_helper.dart';
 import 'package:meread/models/category.dart';
 import 'package:meread/models/feed.dart';
 import 'package:meread/models/post.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class HomeController extends GetxController {
   RxList<Category> categorys = <Category>[].obs;
@@ -117,6 +119,36 @@ class HomeController extends GetxController {
           .where((p) => p.favorite)
           .toList();
     }
+  }
+
+  // Open a post the way its feed is set to
+  Future<void> openPost(Post post) async {
+    final int openType = post.feed.value?.openType ?? Feed.openInBrowser;
+    if (openType == Feed.openInApp) {
+      await Get.toNamed('/post', arguments: post);
+      getPosts();
+      getUnreadCount();
+      return;
+    }
+    bool opened = false;
+    try {
+      opened = await launchUrlString(
+        post.link,
+        mode: openType == Feed.openInAppTab
+            ? LaunchMode.inAppBrowserView
+            : LaunchMode.externalApplication,
+      );
+    } catch (e) {
+      LogHelper.e('[post] Open link error: $e');
+    }
+    if (!opened) {
+      Fluttertoast.showToast(msg: 'openLinkFailed'.tr);
+      return;
+    }
+    post.read = true;
+    IsarHelper.savePost(post);
+    postList.refresh();
+    getUnreadCount();
   }
 
   // Update a Post read status

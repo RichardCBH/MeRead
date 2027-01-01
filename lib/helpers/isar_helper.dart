@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:isar/isar.dart';
 import 'package:meread/helpers/log_helper.dart';
+import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/models/category.dart';
 import 'package:meread/models/feed.dart';
 import 'package:meread/models/post.dart';
@@ -20,6 +21,21 @@ class IsarHelper {
       directory: dir.path,
     );
     LogHelper.i('[Isar]: Open isar database: ${dir.path}.');
+    await _migrateOpenType();
+  }
+
+  /// The open type had no effect before 0.7.2, so the stored value is only the
+  /// old default and not a choice of the user.
+  static Future<void> _migrateOpenType() async {
+    if (PrefsHelper.openTypeMigrated) return;
+    final List<Feed> feeds = await getFeeds();
+    for (final Feed feed in feeds) {
+      feed.openType = Feed.openInBrowser;
+    }
+    _isar.writeTxnSync(() {
+      _isar.feeds.putAllSync(feeds);
+    });
+    PrefsHelper.openTypeMigrated = true;
   }
 
   /// Get all Feeds from the Isar database

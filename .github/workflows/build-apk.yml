@@ -38,6 +38,21 @@ jobs:
 
       - run: flutter test
 
+      # Without a fixed key every runner signs with a new one, and Android then
+      # refuses to install a build over the previous one. Pull requests from
+      # forks have no access to the secret.
+      - name: Restore the debug signing key
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.MEREAD_KEY }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::warning::The MEREAD_KEY secret is not set. This APK cannot be installed over earlier builds."
+            exit 0
+          fi
+          mkdir -p ~/.android
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode --ignore-garbage > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+
       # The release build needs the private signing key, so this is a debug
       # build. It installs next to the release app as xin.liuyu.meread.debug.
       - run: flutter build apk --debug --target-platform android-arm,android-arm64

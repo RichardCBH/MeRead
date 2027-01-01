@@ -6,13 +6,17 @@ part 'feed.g.dart';
 
 @collection
 class Feed {
+  static const int openInApp = 0;
+  static const int openInAppTab = 1;
+  static const int openInBrowser = 2;
+
   Id? id = Isar.autoIncrement;
   String title;
   String url;
   String description;
   final category = IsarLink<Category>();
   bool fullText;
-  int openType; // 0: App Read, 1: In-app tab, 2: System browser
+  int openType;
   @Backlink(to: 'feed')
   final posts = IsarLinks<Post>();
 

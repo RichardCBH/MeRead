@@ -164,13 +164,7 @@ class _HomeViewState extends State<HomeView> {
                     ),
                   ],
                   child: InkWell(
-                    onTap: () {
-                      Get.toNamed('/post', arguments: c.postList[index])!
-                          .then((_) {
-                        c.getPosts();
-                        c.getUnreadCount();
-                      });
-                    },
+                    onTap: () => c.openPost(c.postList[index]),
                     child: PostCard(post: c.postList[index]),
                   ),
                 );
