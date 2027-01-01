@@ -150,10 +150,9 @@ class ResolveHelper {
 
   /// Determine whether the Post is blocked by title and content
   static bool _isBlock(String title, String content) {
-    return BlockRuleHelper.isBlocked(
+    return BlockRuleMatcher(PrefsHelper.blockRules).isBlocked(
       title: title,
       content: content,
-      layers: PrefsHelper.blockRules,
     );
   }
 

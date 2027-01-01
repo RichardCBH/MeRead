@@ -11,9 +11,9 @@ void main() {
   ];
 
   bool blocked(String title, {String content = ''}) =>
-      BlockRuleHelper.isBlocked(title: title, content: content, layers: layers);
+      BlockRuleMatcher(layers).isBlocked(title: title, content: content);
 
-  group('BlockRuleHelper.isBlocked', () {
+  group('BlockRuleMatcher.isBlocked', () {
     final cases = <String, bool>{
       '无关文章': false,
       // Layer 1
@@ -42,13 +42,28 @@ void main() {
 
     test('passes everything without keywords', () {
       expect(
-        BlockRuleHelper.isBlocked(
-          title: '黑1',
-          content: '',
-          layers: List.filled(3, const BlockRuleLayer()),
-        ),
+        BlockRuleMatcher(List.filled(3, const BlockRuleLayer()))
+            .isBlocked(title: '黑1', content: ''),
         isFalse,
       );
+    });
+
+    test('skips layers without a blacklist', () {
+      bool blockedBy(List<BlockRuleLayer> layers, String title) =>
+          BlockRuleMatcher(layers).isBlocked(title: title, content: '');
+      const empty = BlockRuleLayer();
+      const black1 = BlockRuleLayer(blacklist: ['黑1']);
+      const black3 = BlockRuleLayer(blacklist: ['黑3']);
+
+      expect(blockedBy([black1, empty, empty], '黑1'), isTrue);
+      expect(blockedBy([empty, empty, black3], '黑3'), isTrue);
+      expect(blockedBy([black1, empty, black3], '黑1 黑3'), isTrue);
+      expect(blockedBy([black1, empty, black3], '黑1'), isFalse);
+
+      const white = BlockRuleLayer(whitelist: ['白']);
+      expect(blockedBy([white, black1, empty], '黑1'), isTrue);
+      expect(blockedBy([white, black1, empty], '黑1 白'), isFalse);
+      expect(blockedBy([white, empty, empty], '文章'), isFalse);
     });
   });
 
@@ -64,11 +79,8 @@ void main() {
         expect(layer.blacklist, ['广告', '推广']);
       }
       expect(
-        BlockRuleHelper.isBlocked(
-          title: '一条广告',
-          content: '',
-          layers: PrefsHelper.blockRules,
-        ),
+        BlockRuleMatcher(PrefsHelper.blockRules)
+            .isBlocked(title: '一条广告', content: ''),
         isTrue,
       );
 

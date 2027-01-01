@@ -139,6 +139,7 @@ class BlockRuleView extends StatelessWidget {
           decoration: InputDecoration(
             border: const UnderlineInputBorder(),
             hintText: title,
+            helperText: 'keywordHelper'.tr,
           ),
           onSubmitted: (_) => submit(),
         ),
