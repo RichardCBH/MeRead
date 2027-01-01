@@ -1,3 +1,4 @@
+import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PrefsHelper {
@@ -5,6 +6,7 @@ class PrefsHelper {
 
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    await _migrateBlockList();
   }
 
   /// App Language
@@ -60,10 +62,35 @@ class PrefsHelper {
   static set refreshOnStartup(bool value) =>
       _prefs.setBool('refreshOnStartup', value);
 
-  /// Bolck list when refresh feeds
-  static List<String> get blockList => _prefs.getStringList('blockList') ?? [];
-  static set blockList(List<String> value) =>
-      _prefs.setStringList('blockList', value);
+  /// Block rules when refresh feeds, from the first layer to the last
+  static List<BlockRuleLayer> get blockRules => [
+        for (int i = 0; i < BlockRuleHelper.layerCount; i++)
+          BlockRuleLayer(
+            whitelist: _prefs.getStringList(_whitelistKey(i)) ?? [],
+            blacklist: _prefs.getStringList(_blacklistKey(i)) ?? [],
+          ),
+      ];
+  static Future<void> setBlockWhitelist(int layer, List<String> value) =>
+      _prefs.setStringList(_whitelistKey(layer), value);
+  static Future<void> setBlockBlacklist(int layer, List<String> value) =>
+      _prefs.setStringList(_blacklistKey(layer), value);
+
+  static String _whitelistKey(int layer) => 'blockRuleWhitelist${layer + 1}';
+  static String _blacklistKey(int layer) => 'blockRuleBlacklist${layer + 1}';
+
+  /// Before 0.7.1 there was a single block list. A post is now blocked only
+  /// when every layer's blacklist hits, so the old words go into all layers to
+  /// keep blocking the same posts.
+  static Future<void> _migrateBlockList() async {
+    final List<String>? blockList = _prefs.getStringList('blockList');
+    if (blockList == null) return;
+    final List<String> words =
+        blockList.where((w) => w.trim().isNotEmpty).toSet().toList();
+    for (int i = 0; i < BlockRuleHelper.layerCount; i++) {
+      await setBlockBlacklist(i, words);
+    }
+    await _prefs.remove('blockList');
+  }
 
   /// Use proxy
   static bool get useProxy => _prefs.getBool('useProxy') ?? false;

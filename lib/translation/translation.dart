@@ -78,19 +78,36 @@ class AppTranslation extends Translations {
 
           // Route: /setting/resolve
           'resolveSetting': '解析设置',
-          'resolveSettingInfo': '启动时刷新，屏蔽词，使用代理',
+          'resolveSettingInfo': '启动时刷新，屏蔽规则，使用代理',
           'refreshOnStartup': '启动时刷新',
           'refreshOnStartupInfo': '启动应用时自动拉取订阅源更新',
-          'blockWords': '屏蔽词',
-          'blockWordsInfo': '屏蔽包含关键词的文章',
+          'blockRule': '屏蔽规则',
+          'blockRuleInfo': '三层白名单和黑名单关键词筛选',
           'add': '添加',
-          'addBlockWord': '添加屏蔽词',
           'useProxy': '使用代理',
           'useProxyInfo': '网络请求时使用代理服务器',
           'useProxyFailedInfo': '代理地址和端口不能为空',
           'proxyAddress': '代理地址',
           'proxyPort': '代理端口',
           'notSet': '未设置',
+
+          // Route: /setting/resolve/block_rule
+          'blockRuleDescription': '文章从第一层开始逐层判断标题和内容：\n'
+              '• 命中白名单：直接通过，不再判断后面的层\n'
+              '• 命中黑名单：进入下一层，第三层则过滤掉\n'
+              '• 都没命中：直接通过\n'
+              '同一层同时命中时白名单优先。修改后对新获取的文章生效。',
+          'blockRuleLayer1': '第一层',
+          'blockRuleLayer2': '第二层',
+          'blockRuleLayer3': '第三层',
+          'whitelist': '白名单',
+          'blacklist': '黑名单',
+          'whitelistInfo': '命中则直接通过',
+          'blacklistNextInfo': '命中则进入下一层',
+          'blacklistBlockInfo': '命中则过滤掉',
+          'addWhitelistWord': '添加白名单关键词',
+          'addBlacklistWord': '添加黑名单关键词',
+          'noKeyword': '暂无关键词',
 
           // Route: /setting/data_manage
           'dataManage': '数据管理',

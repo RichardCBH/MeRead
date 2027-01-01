@@ -27,7 +27,7 @@
 - [x] Automatically obtain full text.
 - [x] Three reading modes: reader, in app tab, and system browser.
 - [x] Supports unread filtering, article favorites, and feed grouping.
-- [x] Block articles through keywords.
+- [x] Block articles through three layers of whitelist and blacklist keywords.
 - [x] Customize global fonts and global scaling.
 - [x] Custom reading page font size, line spacing, page margins, text alignment, CSS.
 - [x] Adapt to dark mode.

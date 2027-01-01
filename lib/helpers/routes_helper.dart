@@ -7,6 +7,7 @@ import 'package:meread/ui/views/setting/about/about_view.dart';
 import 'package:meread/ui/views/setting/data_manage/data_manage_view.dart';
 import 'package:meread/ui/views/setting/display/display_setting_view.dart';
 import 'package:meread/ui/views/setting/read/read_setting_view.dart';
+import 'package:meread/ui/views/setting/resolve/block_rule_view.dart';
 import 'package:meread/ui/views/setting/resolve/resolve_setting_view.dart';
 import 'package:meread/ui/views/setting/setting_view.dart';
 
@@ -22,6 +23,8 @@ class RouteHelp {
     GetPage(name: '/setting/display', page: () => const DisplaySettingView()),
     GetPage(name: '/setting/read', page: () => const ReadSettingView()),
     GetPage(name: '/setting/resolve', page: () => const ResolveSettingView()),
+    GetPage(
+        name: '/setting/resolve/block_rule', page: () => const BlockRuleView()),
     GetPage(name: '/setting/data_manage', page: () => const DataManageView()),
     GetPage(name: '/setting/about', page: () => const AboutView()),
   ];
