@@ -43,10 +43,10 @@ jobs:
       # forks have no access to the secret.
       - name: Restore the debug signing key
         env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.MEREAD_KEY }}
         run: |
           if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "::warning::DEBUG_KEYSTORE_BASE64 is not set. This APK cannot be installed over earlier builds."
+            echo "::warning::The MEREAD_KEY secret is not set. This APK cannot be installed over earlier builds."
             exit 0
           fi
           mkdir -p ~/.android
