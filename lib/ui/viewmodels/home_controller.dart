@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
+import 'package:meread/helpers/post_age_helper.dart';
 import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/helpers/resolve_helper.dart';
 import 'package:meread/models/category.dart';
@@ -49,18 +50,25 @@ class HomeController extends GetxController {
 
   Future<void> getPosts() => _loadPosts();
 
-  /// Show the posts of the current feeds that pass the block rules and [test].
+  /// Show the posts of the current feeds, the newest first.
+  ///
+  /// Favorites were picked by the user, so their list also has the ones that
+  /// the block rules or their age keep off the other lists.
   Future<void> _loadPosts({
-    bool Function(Post post)? test,
-    bool hideBlocked = true,
+    bool unreadOnly = false,
+    bool favoritesOnly = false,
   }) async {
     final int load = ++_lastLoad;
-    List<Post> posts = await IsarHelper.getPostsByFeeds(feeds);
-    if (test != null) posts = posts.where(test).toList();
-    if (hideBlocked) {
-      final matcher = BlockRuleMatcher(PrefsHelper.blockRules);
-      posts = posts.where((p) => !matcher.isBlocked(p.title)).toList();
-    }
+    IsarHelper.deletePostsBefore(PostAgeHelper.oldestKept);
+    final matcher = BlockRuleMatcher(PrefsHelper.blockRules);
+    bool isShown(Post post) => favoritesOnly
+        ? post.favorite
+        : !(unreadOnly && post.read) &&
+            !PostAgeHelper.isExpired(post.pubDate) &&
+            !matcher.isBlocked(post.title);
+    final List<Post> posts =
+        (await IsarHelper.getPostsByFeeds(feeds)).where(isShown).toList();
+    PostAgeHelper.sortNewestFirst(posts);
     // A later call may have finished first.
     if (load == _lastLoad) postList.value = posts;
   }
@@ -118,7 +126,7 @@ class HomeController extends GetxController {
     } else {
       onlyUnread.value = true;
       onlyFavorite.value = false;
-      await _loadPosts(test: (p) => !p.read);
+      await _loadPosts(unreadOnly: true);
     }
   }
 
@@ -130,8 +138,7 @@ class HomeController extends GetxController {
     } else {
       onlyFavorite.value = true;
       onlyUnread.value = false;
-      // The user picked these posts, so the block rules do not hide them.
-      await _loadPosts(test: (p) => p.favorite, hideBlocked: false);
+      await _loadPosts(favoritesOnly: true);
     }
   }
 
