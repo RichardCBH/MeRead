@@ -5,6 +5,7 @@ import 'package:meread/helpers/date_helper.dart';
 import 'package:meread/helpers/dio_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
+import 'package:meread/helpers/post_age_helper.dart';
 import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/models/category.dart';
 import 'package:meread/models/feed.dart';
@@ -82,11 +83,13 @@ class ResolveHelper {
         });
         final DateTime? feedLastUpdated =
             await IsarHelper.getLatesPubDate(feed);
+        final Set<String> savedLinks = await _getSavedLinks(feed);
         for (RssItem item in rssFeed.items) {
           if (!(_parsePubDate(item.pubDate)
               .isAfter(feedLastUpdated ?? DateTime(0)))) {
             break;
           }
+          if (_isSkipped(item.pubDate, item.link, savedLinks)) continue;
           _parseRSSPostItem(item, feed);
         }
         return true;
@@ -94,11 +97,14 @@ class ResolveHelper {
         AtomFeed atomFeed = AtomFeed.parse(postXmlString);
         final DateTime? feedLastUpdated =
             await IsarHelper.getLatesPubDate(feed);
+        final Set<String> savedLinks = await _getSavedLinks(feed);
         for (AtomItem item in atomFeed.items) {
           if (!(_parsePubDate(item.updated)
               .isAfter(feedLastUpdated ?? DateTime(0)))) {
             break;
           }
+          final String? link = item.links.isEmpty ? null : item.links[0].href;
+          if (_isSkipped(item.updated, link, savedLinks)) continue;
           _parseAtomPostItem(item, feed);
         }
         return true;
@@ -146,6 +152,18 @@ class ResolveHelper {
     );
     post.feed.value = feed;
     IsarHelper.savePost(post);
+  }
+
+  static Future<Set<String>> _getSavedLinks(Feed feed) async =>
+      (await IsarHelper.getPostsByFeeds([feed])).map((p) => p.link).toSet();
+
+  /// Whether an item is too old to keep or, if it has no date to tell, already
+  /// saved. Such an item always looks new and would be saved on every refresh.
+  static bool _isSkipped(String? date, String? link, Set<String> savedLinks) {
+    final DateTime? pubDate = DateHelper.parse(date);
+    return pubDate == null
+        ? savedLinks.contains(link)
+        : PostAgeHelper.isExpired(pubDate);
   }
 
   /// Determine whether the Post is blocked by its title

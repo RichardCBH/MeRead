@@ -106,6 +106,17 @@ class IsarHelper {
     });
   }
 
+  /// Delete the Posts published before the date, except for favorites
+  static void deletePostsBefore(DateTime date) {
+    _isar.writeTxnSync(() {
+      _isar.posts
+          .filter()
+          .pubDateLessThan(date)
+          .favoriteEqualTo(false)
+          .deleteAllSync();
+    });
+  }
+
   /// Get the associated Post from the Isar database through List<Feed>
   static Future<List<Post>> getPostsByFeeds(List<Feed> feeds) async {
     final List<Post> result = [];
