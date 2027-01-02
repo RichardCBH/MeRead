@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:meread/helpers/block_rule_helper.dart';
 import 'package:meread/helpers/date_helper.dart';
 import 'package:meread/helpers/dio_helper.dart';
+import 'package:meread/helpers/feed_item_helper.dart';
 import 'package:meread/helpers/isar_helper.dart';
 import 'package:meread/helpers/log_helper.dart';
-import 'package:meread/helpers/post_age_helper.dart';
 import 'package:meread/helpers/prefs_helper.dart';
 import 'package:meread/models/category.dart';
 import 'package:meread/models/feed.dart';
@@ -74,115 +74,27 @@ class ResolveHelper {
   static Future<bool> _reslovePost(Feed feed) async {
     try {
       final response = await DioHelper.get(feed.url);
-      final postXmlString = response.data;
-      try {
-        RssFeed rssFeed = RssFeed.parse(postXmlString);
-        await _correctSavedPosts(feed, {
-          for (final RssItem item in rssFeed.items)
-            if (item.link != null) item.link!: item.pubDate,
-        });
-        final DateTime? feedLastUpdated =
-            await IsarHelper.getLatesPubDate(feed);
-        final Set<String> savedLinks = await _getSavedLinks(feed);
-        for (RssItem item in rssFeed.items) {
-          if (!(_parsePubDate(item.pubDate)
-              .isAfter(feedLastUpdated ?? DateTime(0)))) {
-            break;
-          }
-          if (_isSkipped(item.pubDate, item.link, savedLinks)) continue;
-          _parseRSSPostItem(item, feed);
-        }
-        return true;
-      } catch (e) {
-        AtomFeed atomFeed = AtomFeed.parse(postXmlString);
-        final DateTime? feedLastUpdated =
-            await IsarHelper.getLatesPubDate(feed);
-        final Set<String> savedLinks = await _getSavedLinks(feed);
-        for (AtomItem item in atomFeed.items) {
-          if (!(_parsePubDate(item.updated)
-              .isAfter(feedLastUpdated ?? DateTime(0)))) {
-            break;
-          }
-          final String? link = item.links.isEmpty ? null : item.links[0].href;
-          if (_isSkipped(item.updated, link, savedLinks)) continue;
-          _parseAtomPostItem(item, feed);
-        }
-        return true;
+      final List<FeedItem> items = FeedItemHelper.parse(response.data);
+      final List<Post> savedPosts = await IsarHelper.getPostsByFeeds([feed]);
+      // Posts saved by versions that ignored the time zone
+      final List<Post> corrected = DateHelper.correctSavedPosts(savedPosts, {
+        for (final FeedItem item in items) item.link: item.date,
+      });
+      final BlockRuleMatcher matcher = BlockRuleMatcher(PrefsHelper.blockRules);
+      final List<Post> merged = FeedItemHelper.merge(
+        items,
+        savedPosts,
+        isBlocked: matcher.isBlocked,
+        fullText: feed.fullText,
+      );
+      for (final Post post in merged) {
+        post.feed.value = feed;
       }
+      IsarHelper.savePosts({...corrected, ...merged}.toList());
+      return true;
     } catch (e) {
+      LogHelper.e('[feed] Refresh Feed Error: ${feed.url}: $e');
       return false;
     }
-  }
-
-  /// Use RSS to parse RssItem and save to database
-  static void _parseRSSPostItem(RssItem item, Feed feed) {
-    String title = item.title!.trim();
-    bool blockStatue = _isBlock(title);
-    if (blockStatue) {
-      return;
-    }
-    Post post = Post(
-      title: title,
-      link: item.link!,
-      content: item.description ?? '',
-      pubDate: _parsePubDate(item.pubDate),
-      read: false,
-      favorite: false,
-      fullText: feed.fullText,
-    );
-    post.feed.value = feed;
-    IsarHelper.savePost(post);
-  }
-
-  /// Use Atom to parse RssItem and save to database
-  static void _parseAtomPostItem(AtomItem item, Feed feed) {
-    String title = item.title!.trim();
-    bool blockStatue = _isBlock(title);
-    if (blockStatue) {
-      return;
-    }
-    Post post = Post(
-      title: title,
-      link: item.links[0].href!,
-      content: item.content!,
-      pubDate: _parsePubDate(item.updated),
-      read: false,
-      favorite: false,
-      fullText: feed.fullText,
-    );
-    post.feed.value = feed;
-    IsarHelper.savePost(post);
-  }
-
-  static Future<Set<String>> _getSavedLinks(Feed feed) async =>
-      (await IsarHelper.getPostsByFeeds([feed])).map((p) => p.link).toSet();
-
-  /// Whether an item is too old to keep or, if it has no date to tell, already
-  /// saved. Such an item always looks new and would be saved on every refresh.
-  static bool _isSkipped(String? date, String? link, Set<String> savedLinks) {
-    final DateTime? pubDate = DateHelper.parse(date);
-    return pubDate == null
-        ? savedLinks.contains(link)
-        : PostAgeHelper.isExpired(pubDate);
-  }
-
-  /// Determine whether the Post is blocked by its title
-  static bool _isBlock(String title) {
-    return BlockRuleMatcher(PrefsHelper.blockRules).isBlocked(title);
-  }
-
-  /// Post pubDate format conversion
-  static DateTime _parsePubDate(String? str) =>
-      DateHelper.parse(str) ?? DateTime.now();
-
-  /// Correct the times saved by versions that ignored the time zone. Has to run
-  /// before the latest pubDate is read, or recent posts are saved twice.
-  static Future<void> _correctSavedPosts(
-    Feed feed,
-    Map<String, String?> dates,
-  ) async {
-    final List<Post> posts = await IsarHelper.getPostsByFeeds([feed]);
-    final List<Post> corrected = DateHelper.correctSavedPosts(posts, dates);
-    if (corrected.isNotEmpty) IsarHelper.savePosts(corrected);
   }
 }
