@@ -58,20 +58,6 @@ class IsarHelper {
     return result;
   }
 
-  /// Get the latest pubDate of the Post to which the feed belongs
-  static Future<DateTime?> getLatesPubDate(Feed feed) async {
-    final List<Post> posts = await _isar.posts
-        .where()
-        .filter()
-        .feed((f) => f.idEqualTo(feed.id))
-        .sortByPubDateDesc()
-        .findAll();
-    if (posts.isNotEmpty) {
-      return posts.first.pubDate;
-    }
-    return null;
-  }
-
   /// Delete a Feed from the Isar database
   static Future<void> deleteFeed(Feed feed) async {
     final List<Post> posts = await _isar.posts
