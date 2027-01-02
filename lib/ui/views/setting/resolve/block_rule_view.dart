@@ -68,7 +68,10 @@ class BlockRuleView extends StatelessWidget {
     required bool isWhitelist,
   }) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final String info = isWhitelist ? 'whitelistInfo' : 'blacklistInfo';
+    final bool isLastLayer = layer == BlockRuleHelper.layerCount - 1;
+    final String info = !isWhitelist
+        ? 'blacklistInfo'
+        : (isLastLayer ? 'whitelistPassInfo' : 'whitelistNextInfo');
     final String addTitle =
         isWhitelist ? 'addWhitelistWord' : 'addBlacklistWord';
     return Column(
