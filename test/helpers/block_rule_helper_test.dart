@@ -18,17 +18,22 @@ void main() {
       // Layer 1
       '白1': false,
       '黑1': true,
-      '白1 黑1 黑2 黑3': false,
+      '白1 黑1': false,
+      '白1 黑2': true,
+      '白1 黑3': true,
       '黑1 白2 白3': true,
       // Layer 2
       '白2': false,
       '黑2': true,
-      '白2 黑2 黑3': false,
+      '白2 黑2': false,
+      '白2 黑3': true,
+      '白1 黑1 白2 黑2 黑3': true,
       '黑2 白3': true,
       // Layer 3
       '白3': false,
       '黑3': true,
       '白3 黑3': false,
+      '白1 黑1 白2 黑2 白3 黑3': false,
     };
     cases.forEach((title, expected) {
       test('"$title" -> ${expected ? 'blocked' : 'passed'}', () {
@@ -59,7 +64,7 @@ void main() {
 
       const white = BlockRuleLayer(whitelist: ['白']);
       expect(blockedBy([white, black1, empty], '黑1'), isTrue);
-      expect(blockedBy([white, black1, empty], '黑1 白'), isFalse);
+      expect(blockedBy([white, black1, empty], '黑1 白'), isTrue);
       expect(blockedBy([white, empty, empty], '文章'), isFalse);
     });
   });
